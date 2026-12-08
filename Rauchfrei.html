@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rauchfrei</title>
+<meta name="claude:search" content="Eine persönliche Rauchstopp-App: zeigt live in einem großen Fortschrittsring, wie lange man rauchfrei ist, wie viele Zigaretten nicht geraucht und wie viel Geld gespart wurde. Mit Gesundheits-Zeitleiste, SOS-Atemtrainer gegen akutes Verlangen und einem Feld für die eigenen Gründe. Modernes Design mit tiefblauem Hintergrund und Polarlicht-Verläufen, ähnlich wie Smoke-Free- oder Quit-Tracker-Apps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2F5FB;--glass:rgba(255,255,255,.72);--ink:#0E1A33;--soft:#5B6782;--a1:#22C9A0;--a2:#4E8CFF;--a3:#A77BFF;--line:rgba(14,26,51,.09);--track:rgba(14,26,51,.08);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070E1F;--glass:rgba(255,255,255,.06);--ink:#EEF3FF;--soft:#8D9BBB;--line:rgba(255,255,255,.08);--track:rgba(255,255,255,.08);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#070E1F;--glass:rgba(255,255,255,.06);--ink:#EEF3FF;--soft:#8D9BBB;--line:rgba(255,255,255,.08);--track:rgba(255,255,255,.08);color-scheme:dark}
+*{box-sizing:inherit;margin:0}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;line-height:1.5;overflow-x:hidden}
+body::after{content:"";position:fixed;inset:-20% -30% auto;height:70vh;z-index:-1;background:radial-gradient(40% 50% at 25% 40%,color-mix(in srgb,var(--a1) 35%,transparent),transparent 70%),radial-gradient(35% 45% at 75% 30%,color-mix(in srgb,var(--a3) 30%,transparent),transparent 70%),radial-gradient(40% 40% at 55% 70%,color-mix(in srgb,var(--a2) 28%,transparent),transparent 70%);filter:blur(30px)}
+main{max-width:30rem;margin:0 auto;padding:1.5rem 1.1rem 7rem}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:Unbounded,sans-serif;font-weight:800;font-size:1.05rem}
+.day{font-size:.85rem;color:var(--soft)}
+.hero{position:relative;width:min(84vw,20rem);aspect-ratio:1;margin:1.6rem auto .4rem}
+.hero svg{width:100%;height:100%;transform:rotate(-90deg)}
+.hero .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.big{font-family:Unbounded,sans-serif;font-weight:800;font-size:clamp(3.4rem,17vw,4.6rem);line-height:1}
+.unit{font-weight:700;color:var(--soft);margin-top:.2rem}
+.clock{font-family:Unbounded,sans-serif;font-size:.95rem;margin-top:.6rem;font-variant-numeric:tabular-nums}
+.next{text-align:center;font-size:.9rem;color:var(--soft);max-width:18rem;margin:0 auto}
+.next b{color:var(--ink)}
+.stats{display:grid;grid-template-columns:1.3fr 1fr;gap:.6rem;margin-top:1.6rem}
+.card{background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:22px;padding:1rem 1.1rem}
+.money{grid-row:span 2;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(150deg,var(--a1),var(--a2));color:#fff;border:0}
+.money .v{font-family:Unbounded,sans-serif;font-weight:800;font-size:2rem;line-height:1.1}
+.money span{opacity:.85;font-size:.85rem}
+.card .v{font-family:Unbounded,sans-serif;font-weight:600;font-size:1.35rem}
+.card span{font-size:.8rem;color:var(--soft)}
+.money span{color:#fff}
+h2{font-family:Unbounded,sans-serif;font-weight:600;font-size:1rem;margin:2.2rem 0 .8rem}
+.tl{position:relative;padding-left:1.6rem}
+.tl::before{content:"";position:absolute;left:.45rem;top:.4rem;bottom:.4rem;width:2px;background:var(--track)}
+.ms{position:relative;padding:.55rem 0}
+.ms::before{content:"";position:absolute;left:-1.55rem;top:.85rem;width:.9rem;height:.9rem;border-radius:50%;background:var(--bg);border:2px solid var(--track)}
+.ms.done::before{background:var(--a1);border-color:var(--a1);box-shadow:0 0 0 5px color-mix(in srgb,var(--a1) 22%,transparent)}
+.ms.cur::before{border-color:var(--a2)}
+.ms p{font-weight:600;font-size:.95rem}.ms em{font-style:normal;color:var(--soft);font-size:.8rem}
+.bar{height:5px;background:var(--track);border-radius:5px;margin-top:.4rem;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--a2),var(--a3))}
+textarea,input{width:100%;font:inherit;color:var(--ink);background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:.8rem 1rem;resize:vertical}
+label{display:block;font-size:.85rem;font-weight:600;color:var(--soft);margin:.9rem 0 .3rem}
+.btn{border:1px solid var(--line);background:var(--glass);color:var(--ink);font:inherit;font-weight:700;border-radius:999px;padding:.75rem 1.3rem;cursor:pointer;margin-top:.9rem}
+.btn.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{font-size:.85rem;color:var(--soft);margin-top:.5rem}
+.sos{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(1rem + env(safe-area-inset-bottom,0px));width:min(92vw,28rem);border:0;border-radius:999px;padding:1.1rem;font:inherit;font-weight:800;font-size:1.05rem;color:#fff;cursor:pointer;background:linear-gradient(100deg,var(--a3),var(--a2));box-shadow:0 12px 30px -10px var(--a2);z-index:5}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--a2);outline-offset:2px}
+.intro{font-family:Unbounded,sans-serif;font-weight:800;font-size:2.3rem;line-height:1.1;margin:2.5rem 0 .6rem}
+#over{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1.5rem calc(2rem + env(safe-area-inset-bottom,0px));text-align:center;z-index:20}
+#over.on{display:flex}
+.orb{width:15rem;height:15rem;border-radius:50%;background:conic-gradient(from 0deg,var(--a1),var(--a2),var(--a3),var(--a1));filter:blur(2px);transform:scale(.5);opacity:.75;transition:transform 4s ease-in-out,opacity 4s;margin:1.8rem 0}
+.orb.big{transform:scale(1);opacity:1}
+#phase{font-family:Unbounded,sans-serif;font-weight:800;font-size:1.8rem}
+.tips{font-size:.95rem;color:var(--soft);max-width:22rem}
+@media (prefers-reduced-motion:reduce){.orb{transition:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="over" role="dialog" aria-label="Atemübung">
+  <p class="tips">Verlangen hält meist nur ein paar Minuten. Atme mit.</p>
+  <div class="orb" id="ring"></div>
+  <p id="phase">Einatmen</p>
+  <p class="note" id="left"></p>
+  <p class="tips" style="margin-top:1rem">Danach: Glas Wasser, kurz raus, Hände beschäftigen.</p>
+  <button class="btn p" id="survived">Geschafft – Verlangen besiegt</button>
+  <button class="btn" id="close">Schließen</button>
+</div>
+<script>
+const K='rauchfrei-v1';
+let s=null;try{s=JSON.parse(localStorage.getItem(K))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}};
+const MS=[[20/60,'Puls und Blutdruck sinken'],[12,'Kohlenmonoxid im Blut normalisiert sich'],[48,'Geruch und Geschmack erholen sich'],[72,'Atmen fällt leichter'],[24*14,'Kreislauf und Lunge arbeiten besser'],[24*30,'Husten und Kurzatmigkeit nehmen ab'],[24*365,'Risiko für Herzkrankheiten etwa halbiert'],[24*365*5,'Schlaganfallrisiko deutlich gesunken'],[24*365*10,'Lungenkrebsrisiko etwa halbiert']];
+const ago=h=>h<1?Math.round(h*60)+' Minuten':h<48?h+' Stunden':h<24*60?Math.round(h/24)+' Tagen':h<24*365?Math.round(h/720)+' Monaten':Math.round(h/8760)+(h>=17520?' Jahren':' Jahr');
+const app=document.getElementById('app'),C=2*Math.PI*46;
+function setup(){
+  const now=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
+  app.innerHTML=`<div class="top"><span class="logo">rauchfrei.</span></div><p class="intro">Dein Neustart beginnt jetzt.</p>
+  <label for="d">Letzte Zigarette</label><input id="d" type="datetime-local" value="${now}">
+  <label for="c">Zigaretten pro Tag</label><input id="c" type="number" value="20" min="1">
+  <label for="p">Preis pro Schachtel (€)</label><input id="p" type="number" value="9" step="0.1">
+  <label for="n">Zigaretten pro Schachtel</label><input id="n" type="number" value="20">
+  <label for="w">Mein Warum</label><textarea id="w" rows="3" placeholder="Wofür hörst du auf?"></textarea>
+  <button class="btn p" id="go">Rauchfrei starten</button>`;
+  go.onclick=()=>{s={start:new Date(d.value).getTime(),cpd:+c.value||20,price:+p.value||9,per:+n.value||20,why:w.value,won:0};save();render()};
+}
+function render(){
+  app.innerHTML=`<div class="top"><span class="logo">rauchfrei.</span><span class="day" id="since"></span></div>
+  <div class="hero"><svg viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--a1)"/><stop offset=".5" stop-color="var(--a2)"/><stop offset="1" stop-color="var(--a3)"/></linearGradient></defs><circle cx="50" cy="50" r="46" fill="none" stroke="var(--track)" stroke-width="5"/><circle id="arc" cx="50" cy="50" r="46" fill="none" stroke="url(#g)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
+  <div class="in"><span class="big" id="dd"></span><span class="unit" id="du"></span><span class="clock" id="cl"></span></div></div>
+  <p class="next" id="nx"></p>
+  <div class="stats"><div class="card money"><span>Gespart</span><div class="v" id="eur"></div><span>Gönn dir was davon.</span></div>
+  <div class="card"><div class="v" id="cig"></div><span>Zigaretten nicht geraucht</span></div>
+  <div class="card"><div class="v" id="won">${s.won}</div><span>Mal Verlangen besiegt</span></div></div>
+  <h2>Mein Warum</h2><textarea id="why" rows="3" placeholder="Wofür hörst du auf?">${s.why||''}</textarea>
+  <h2>Was dein Körper gerade schafft</h2><div class="tl" id="ms"></div>
+  <h2>Ausrutscher?</h2><p class="note">Kein Grund aufzugeben. Einmal ist kein Rückfall – starte einfach neu.</p><button class="btn" id="rs">Neu starten</button><div id="cf"></div>
+  <button class="sos" id="sos">SOS – Ich hab Verlangen</button>`;
+  why.oninput=()=>{s.why=why.value;save()};
+  sos.onclick=breathe;
+  rs.onclick=()=>{cf.innerHTML='<p class="note">Wirklich zurücksetzen? Deine Werte gehen verloren.</p><button class="btn p" id="y">Ja, neu starten</button> <button class="btn" id="no">Abbrechen</button>';y.onclick=()=>{try{localStorage.removeItem(K)}catch(e){}s=null;setup()};no.onclick=()=>cf.innerHTML=''};
+  tick();
+}
+function tick(){
+  if(!s||!document.getElementById('arc'))return;
+  const ms=Math.max(0,Date.now()-s.start),h=ms/36e5,D=Math.floor(h/24),p2=x=>String(x).padStart(2,'0');
+  dd.textContent=D;du.textContent=D===1?'Tag rauchfrei':'Tage rauchfrei';
+  cl.textContent=`${p2(Math.floor(h%24))}:${p2(Math.floor(ms/6e4%60))}:${p2(Math.floor(ms/1e3%60))}`;
+  since.textContent='seit '+new Date(s.start).toLocaleDateString('de-DE');
+  const n=Math.floor(h/24*s.cpd);cig.textContent=n.toLocaleString('de-DE');
+  eur.textContent=(n/s.per*s.price).toLocaleString('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+  const i=MS.findIndex(m=>h<m[0]),prev=i>0?MS[i-1][0]:0;
+  if(i<0){arc.style.strokeDashoffset=0;nx.innerHTML='<b>Alle Meilensteine erreicht.</b> Unglaublich.'}
+  else{const f=(h-prev)/(MS[i][0]-prev);arc.style.strokeDashoffset=C*(1-f);nx.innerHTML=`Nächster Meilenstein: <b>${MS[i][1]}</b> – ${Math.round(f*100)} %`}
+  document.getElementById('ms').innerHTML=MS.map(([x,t],k)=>{const p=Math.min(100,h/x*100);return`<div class="ms ${p>=100?'done':k===i?'cur':''}"><p>${t}</p><em>nach ${ago(x)}</em>${k===i?`<div class="bar"><i style="width:${p}%"></i></div>`:''}</div>`}).join('');
+}
+setInterval(tick,1000);
+let bt=null;
+function breathe(){
+  over.classList.add('on');let i=0,end=Date.now()+12e4;const ph=['Einatmen','Halten','Ausatmen','Halten'];
+  const step=()=>{const r=Math.max(0,Math.ceil((end-Date.now())/1e3));left.textContent=r?`Noch ${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`:'Stark gemacht.';
+    if(!r){clearInterval(bt);return}phase.textContent=ph[i%4];if(i%4===0)ring.classList.add('big');if(i%4===2)ring.classList.remove('big');i++};
+  step();clearInterval(bt);bt=setInterval(step,4000);
+}
+const stop=()=>{clearInterval(bt);over.classList.remove('on');ring.classList.remove('big')};
+close.onclick=stop;
+survived.onclick=()=>{s.won++;save();stop();document.getElementById('won').textContent=s.won};
+s?render():setup();
+</script>
+</body>
+</html>
